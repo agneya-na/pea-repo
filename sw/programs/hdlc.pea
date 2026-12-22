@@ -1,0 +1,40 @@
+; HDLC frames with CRC-16/X-25. The receive table finds the flags, removes the
+; stuffed bits and reports the closing flag; the programs only move bytes.
+; TX FIFO: byte count n, then n bytes (fifo_bytes = 1). Shift right.
+.program hdlc_tx
+.wrap_target
+    pull
+    mov x, osr
+    set txcode, HDLC_FLAG   ; sends the opening flag, then stuffs
+    line crctx
+    jmp next
+body:
+    pull
+    out line, 8
+next:
+    jmp x-- body
+    line crcsend
+    set txcode, HDLC_FLAG   ; closing flag
+.wrap
+
+; RX FIFO: every byte up to the closing flag, including the two CRC bytes.
+; irq 0: frame good, irq 1: CRC error.
+.program hdlc_rx
+.wrap_target
+again:
+    line crcrx
+    set rxcode, HDLC_RX
+loop:
+    mov isr, null
+    in line, 8
+    jmp levent done
+    in null, 24
+    push
+    jmp loop
+done:
+    jmp crcok good
+    irq 1
+    jmp again
+good:
+    irq 0
+.wrap

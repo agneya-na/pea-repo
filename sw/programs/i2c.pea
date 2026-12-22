@@ -1,0 +1,40 @@
+; I2C master with clock stretching, START / repeated START / STOP, ACK/NACK.
+; Open drain: pin value stays 0, PINDIRS 1 = pull low, 0 = release.
+; SDA = OUT base = SET base = IN base (count 1),  SCL = SDA + 1 = SIDESET base (pindirs).
+; TX word (16 bit, out shift right): bit0 START, bit1 STOP, bits2..10 = 9 bits MSB first
+;   (8 data bits + ACK bit).  See host.i2c_frame_word().
+; RX word (in shift left): {data[7:0], ack} for every byte, read or written.
+; Tick rate = 11 x SCL.
+.program i2c
+.side_set 1 opt pindirs
+entry:
+.wrap_target
+    pull block
+    mov osr, ~osr             ; 1 bits -> release
+    out x, 1                  ; x = !START
+    jmp !x do_start
+    jmp after_start
+do_start:
+    set pindirs, 0            ; release SDA
+    nop side 0 [3]            ; release SCL
+    wait 1 pin 1              ; clock stretching
+    set pindirs, 1 [3]        ; SDA falls while SCL high = START
+    nop side 1 [1]            ; SCL low
+after_start:
+    out y, 1                  ; y = !STOP
+    set x, 8                  ; 9 bits
+bitloop:
+    out pindirs, 1 [3]        ; put bit on SDA while SCL low
+    nop side 0 [1]            ; SCL high
+    wait 1 pin 1              ; clock stretching
+    in pins, 1 [1]            ; sample SDA
+    jmp x-- bitloop side 1 [1] ; SCL low
+    push block
+    jmp !y do_stop
+    jmp entry
+do_stop:
+    set pindirs, 1 [3]        ; SDA low
+    nop side 0 [1]            ; SCL high
+    wait 1 pin 1
+    set pindirs, 0 [3]        ; SDA rises while SCL high = STOP
+.wrap

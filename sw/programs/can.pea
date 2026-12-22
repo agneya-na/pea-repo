@@ -1,0 +1,101 @@
+; CAN 2.0A node: receives and acknowledges, transmits with arbitration.
+; Line engine: bit rate, TX pin = CAN_TX, RX pin = CAN_RX, arbitration on,
+; CRC-15. SM: 16 ticks per bit, SET pin = CAN_TX, JMP pin = CAN_RX, shift left.
+;
+; TX FIFO, one frame: {n[7:0], SOF, ID[10:0], RTR, IDE, r0, DLC[3:0], 00000},
+; then the data bytes, MSB first, 4 a word.
+; RX FIFO, one frame: {SOF .. DLC} in bits 18:0, full data words, then the
+; last 0..3 data bytes (right-aligned).
+; irq 0: frame received and acknowledged   irq 1: received with a CRC error
+; irq 2: our frame was acknowledged        irq 3: arbitration lost, send again
+; irq 4: our frame was not acknowledged
+; Not covered: extended frames, error frames, resynchronisation while sending.
+.program can_node
+    set pins, 1
+.wrap_target
+idle:
+    line clear
+    line crcrx
+    set rxcode, CAN_RX      ; runs from the next edge, the start of frame
+    mov isr, null
+poll:
+    jmp rxbit receive
+    jmp txfifo_empty poll
+    jmp send
+
+receive:
+    in line, 8              ; SOF, ID[10:4]
+    in line, 7              ; ID[3:0], RTR, IDE, r0
+    jmp levent idle
+    mov y, isr
+    mov isr, null
+    in line, 4
+    mov x, isr              ; DLC
+    mov isr, y
+    in x, 4
+    push
+    mov osr, y
+    out null, 29
+    out y, 1                ; RTR: no data follows
+    jmp !y more
+    set x, 0
+    jmp more
+byte:
+    in line, 8
+    push iffull
+more:
+    jmp x-- byte
+    push
+    in line, 8              ; CRC
+    in line, 7
+    jmp levent bad
+    jmp crcok ack           ; decided before the delimiter reaches the CRC
+bad:
+    irq 1
+    jmp eof
+ack:
+    in line, 1              ; delimiter, sampled in the middle of the bit
+    irq 0 [4]
+    set pins, 0 [15]
+    set pins, 1
+eof:
+    wait 1 line levent      ; six recessive bits
+    jmp idle
+
+send:
+    line rxoff
+    line crctx
+    pull [79]               ; rest of the end of frame and the intermission
+    jmp pin quiet
+    jmp idle                ; somebody else was faster
+quiet:
+    set txcode, CAN_TX
+    out x, 8
+    out line, 19
+    out null, 5
+    jmp next
+body:
+    pull ifempty
+    out line, 8
+next:
+    jmp x-- body
+    line crcsend
+    set txcode, RAW
+    mov osr, ~null
+    out line, 1             ; delimiter
+    wait 0 line txbusy
+    jmp lost beaten
+    nop [6]                 ; middle of the acknowledge slot
+    jmp pin silence
+    irq 2
+    jmp gap
+silence:
+    irq 4
+gap:
+    nop [180]               ; acknowledge delimiter, end of frame, intermission
+    jmp idle
+beaten:
+    irq 3
+    set rxcode, CAN_RX      ; wait for the winner's end of frame
+    wait 1 line levent
+.wrap
