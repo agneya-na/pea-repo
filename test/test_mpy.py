@@ -16,7 +16,8 @@ from pea import asm, host as H, linecode as L  # noqa: E402
 
 table = L.standard_table()
 n = 0
-for f in ("uart_tx", "uart_rx", "spi", "i2c", "line", "hdlc", "usb_dev", "can", "eth_tx", "capture"):
+for f in ("uart_tx", "uart_rx", "spi", "i2c", "line", "hdlc", "usb_dev", "can", "eth_tx", "capture",
+          "spi_target", "i2c_target", "jtag", "ps2"):
     for name, p in asm.assemble_file(os.path.join(HERE, "..", "sw", "programs", f + ".pea"),
                                      dict(table.names, TXCODE=0, RXCODE=0)).items():
         if name in ("line_tx", "line_rx"):
@@ -40,3 +41,4 @@ assert log == H.line_table_frames(table.words) + H.line_config_frames(
     clkdiv=H.clkdiv_from(50e6, 1.5e6), tx_pin=0, tx_diff=True, rx_pin=0, rx_pair=True, tx_sm=1, rx_sm=2,
     crc=H.CRCS["usb"][0], crc_b=H.CRCS["usb"][1])
 print(f"MicroPython driver matches the host library ({n} program loads, line engine)")
+
