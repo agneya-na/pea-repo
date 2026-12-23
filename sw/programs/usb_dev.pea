@@ -1,0 +1,143 @@
+; USB 1.1 low-speed device, endpoint 0: the transaction layer.
+; The chip does everything with a deadline: token and address filter, CRC5,
+; CRC16, handshakes, NAK when it has nothing to send. The microcontroller on
+; the SPI side does the descriptors, at its own pace.
+;
+; Line engine: 1.5 M symbols/s, TX pin D- with D+ = D- + 1 differential,
+; RX pin D- with pair check (SE0 is an event), CRC A = CRC-16, CRC B = CRC-5.
+; SM: 8 ticks per bit, SET base = D-, count 2, both shifts right.
+;
+; Device address: the microcontroller rewrites the instruction at `addr:`
+; ("set y, <address>") while the program runs.
+;
+; TX FIFO, one packet: {data1, data0, n, PID}, then the rest, 4 bytes a word.
+; RX FIFO, one packet: {token PID[6:0], data PID, 0}, full data words (CRC16
+; included), then {~count, last 0..3 bytes}.
+; irq 0: packet received and acknowledged   irq 1: our packet was acknowledged
+; irq 2: packet received with a CRC error
+.program usb_dev
+.define J 1
+.define SE0 0
+.define T_IN 0x69
+.define T_OUT 0x61
+.define T_SETUP 0x2D
+.define H_ACK 0x52          ; the low 7 bits of 0xD2
+.define NAK 0x5A
+.wrap_target
+rearm:
+    line clear
+    set rxcode, USB_RX
+    mov isr, null
+    in line, 7
+    jmp levent rearm        ; keep-alive, bus reset, noise
+    in null, 25
+    mov x, isr
+    mov osr, x              ; remember the token
+    mov isr, null
+    in line, 1              ; eighth PID bit
+    line crcrx_b
+    set y, T_IN
+    jmp x!=y not_in
+    jmp token
+not_in:
+    set y, T_OUT
+    jmp x!=y not_out
+    jmp token
+not_out:
+    set y, T_SETUP
+    jmp x!=y not_setup
+    jmp token
+not_setup:
+    set y, H_ACK
+    jmp x!=y skip
+    irq 1
+skip:
+    wait 1 line levent
+    jmp rearm
+token:
+    mov isr, null
+    in line, 7
+    in null, 25
+    mov x, isr
+addr:
+    set y, 0
+    jmp x!=y skip
+    mov isr, null
+    in line, 4              ; endpoint
+    mov y, isr
+    jmp !y ep0
+    jmp skip
+ep0:
+    in line, 5              ; CRC5
+    wait 1 line levent
+    jmp crcok token_ok
+    jmp rearm
+token_ok:
+    mov x, osr
+    set y, T_IN
+    jmp x!=y data_out
+
+    jmp txfifo_empty nak [35]   ; IN: turn the bus around (about 5 bit times)
+    pull
+    set pins, J
+    set pindirs, 3
+    set txcode, USB_PACKET  ; the table sends SYNC
+    out line, 8             ; PID
+    line crctx
+    out x, 8
+    jmp next
+body:
+    pull ifempty
+    out line, 8
+next:
+    jmp x-- body
+    line crcsend
+finish:
+    wait 0 line txbusy      ; includes a last stuff bit
+    set pins, SE0 [15]
+    set pins, J [7]
+    set pindirs, 0
+    jmp rearm
+
+nak:
+    set pins, J
+    set pindirs, 3
+    set txcode, USB_PACKET
+    set y, NAK
+    mov osr, y
+    out line, 8
+    jmp finish
+
+data_out:                   ; OUT or SETUP: a data packet follows
+    line clear
+    set rxcode, USB_RX
+    mov isr, null
+    in line, 8              ; data PID
+    line crcrx
+    jmp levent rearm
+    in osr, 8
+    push
+    mov x, ~null
+bytes:
+    in line, 8
+    jmp levent end
+    push iffull
+    jmp x-- bytes
+end:
+    in x, 8
+    push
+    jmp crcok ack
+    irq 2
+    jmp rearm
+ack:
+    irq 0 [35]
+    set pins, J
+    set pindirs, 3
+    set txcode, USB_PACKET
+    set y, H_ACK
+    mov osr, y
+    out line, 7
+    mov osr, ~null
+    out line, 1
+    jmp finish
+.wrap

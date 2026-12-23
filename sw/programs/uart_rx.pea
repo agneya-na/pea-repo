@@ -1,0 +1,18 @@
+; UART receiver, 8N1, LSB first, with framing check.
+; Tick rate = 8 x baud.   IN base = JMP pin = RX.   shift right.
+; Each received byte is pushed with the data in bits [7:0].
+.program uart_rx
+start:
+.wrap_target
+    wait 0 pin 0            ; start bit edge
+    set x, 7 [10]           ; skip to the middle of data bit 0 (1.5 bits)
+bitloop:
+    in pins, 1
+    jmp x-- bitloop [6]
+    jmp pin good_stop       ; stop bit must be high
+    wait 1 pin 0            ; framing error: drop byte, wait for idle
+    jmp start
+good_stop:
+    in null, 24             ; right-justify the byte
+    push
+.wrap

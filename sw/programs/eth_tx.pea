@@ -1,0 +1,28 @@
+; 10BASE-T transmitter, clocked at 40 MHz (20 M symbols/s, 2 clocks each).
+; Line engine: Manchester table, differential TX pins, CRC-32. SET pins = both
+; TX pins (count 2). SM: tick = 2 clocks, out_right.
+; The frame waits in the program memory of this pair of state machines:
+; preamble (host.ETH_PREAMBLE), then destination address ... padding, in whole
+; words. One word in the TX FIFO sends it: [7:0] its address, [15:8] words
+; after the preamble - 1. IRQ 0 reports the end.
+.program eth_tx
+.wrap_target
+    pull
+    out y, 8
+    out x, 8
+    set txcode, MANCH_TX
+    mov osr, mem[y++]
+    out line, 32
+    mov osr, mem[y++]
+    out line, 32
+    line crctx
+frame:
+    mov osr, mem[y++]
+    out line, 32
+    jmp x-- frame
+    line crcsend
+    set txcode, TP_IDL      ; positive for 3 bit times, without a gap
+    wait 0 line txbusy
+    set pins, 0             ; then no drive
+    irq 0
+.wrap

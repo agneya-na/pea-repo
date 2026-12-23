@@ -1,0 +1,22 @@
+; Generic programs for the line-code engine: bytes in, line code out, and back.
+; The code itself is the table state in TXCODE / RXCODE (see linecode.py).
+
+.program line_tx            ; autopull 8, tick >= 2 per bit
+    set txcode, TXCODE
+.wrap_target
+    out line, 8
+.wrap
+
+.program line_rx            ; autopush 8
+    set rxcode, RXCODE
+.wrap_target
+    in line, 8
+.wrap
+
+; WS2812 LEDs: 24 bits per LED, MSB first (host word = 0x00GGRRBB << 8).
+; Symbol rate 2.4 MHz, three slots per bit. Autopull 24, shift left.
+.program ws2812
+    set txcode, WS2812_TX
+.wrap_target
+    out line, 24
+.wrap

@@ -1,0 +1,19 @@
+; Logic analyser: 16 pins from IN_BASE, one sample every 4 ticks, stored in the
+; program memory of this pair of state machines, two samples to a word (in_right:
+; the first in the low half). 8 clocks per sample at the fastest tick.
+; One word in the TX FIFO arms it: [7:0] address, [15:8] words - 1. It starts
+; when JMP_PIN is high. IRQ 1 reports the end; read the samples with
+; host.read_memory_frames.
+.program capture
+.wrap_target
+    pull
+    out y, 8
+    out x, 8
+    wait 1 jmppin 0
+sample:
+    in pins, 16 [3]
+    in pins, 16
+    mov mem[y++], isr       ; two ticks
+    jmp x-- sample
+    irq 1
+.wrap
