@@ -677,4 +677,3 @@ async def test_imem_access(dut):
         await b.write(H.R_IMEM_ADDR, [addr + 3])                  # one word
         assert int.from_bytes(bytes(await b.read(H.R_IMEM_DATA, 4)), "little") == want[3]
     assert not glitch, f"running program disturbed: {glitch[:5]}"
-
