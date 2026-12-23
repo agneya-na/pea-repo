@@ -39,7 +39,8 @@ cd sw && python -m pea.linecode      # line codes: sizes and proofs
 | `test_random_programs` | random legal programs and configurations on all four SMs, every output latch bit compared with `sw/pea/model.py` on every clock, RX FIFOs, IRQ flags and both memories at the end (RTL only) |
 
 `MODEL_ROUNDS=40 make COCOTB_TEST_MODULES=test_model` runs a longer random comparison.
-Two runs of 20 rounds with different seeds (60,000 clocks, 174 memory stores) agree with this version of the RTL.
+Eight runs of 14 rounds with different seeds (164,576 clocks, 2,328 memory stores) agree with this version of the RTL.
+Every run in GitHub's `test` workflow takes a new seed.
 
 The random programs do not include line-engine instructions. The engine is covered by its
 own tests.
@@ -86,4 +87,3 @@ These were planted in the second version, in parts that have changed little sinc
 
 - No FPGA or silicon test yet.
 - The line-code engine's RTL has no formal proof, only simulation.
-
