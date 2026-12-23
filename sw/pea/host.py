@@ -212,6 +212,34 @@ def rx_frame(sm: int, n: int) -> list:
     return rd(R_FIFO0 + sm, n)
 
 
+def jtag_shift(tms, tdi) -> bytes:
+    """TX bytes for the jtag program from equally long lists of bits, padded with
+    TMS = 0 to a multiple of 8 clocks. TDO comes back as one bit per clock, LSB first."""
+    n = -len(tms) % 8
+    out = 0
+    for i, (m, d) in enumerate(zip(list(tms) + [0] * n, list(tdi) + [0] * n)):
+        out |= (d | m << 1) << 2 * i
+    return out.to_bytes((len(tms) + n) // 4, "little")
+
+
+def i2c_target_tx(data) -> bytes:
+    """TX bytes for i2c_target: each answer in the upper half of its word."""
+    return bytes(x for d in data for x in (0, d))
+
+
+def ps2_encode(byte: int) -> int:
+    """TX word for ps2_tx: start, 8 data bits, odd parity, stop, inverted."""
+    parity = ~bin(byte).count("1") & 1
+    return ~(byte << 1 | parity << 9 | 1 << 10) & 0x7FF
+
+
+def ps2_decode(word: int):
+    """The byte in a 16-bit RX word of ps2_rx, or None if the frame is damaged."""
+    f = word >> 5
+    ok = not f & 1 and f >> 10 and bin(f >> 1 & 0x1FF).count("1") & 1
+    return f >> 1 & 0xFF if ok else None
+
+
 class Allocator:
     """Packs programs into the two 256-word instruction memories."""
 
@@ -338,4 +366,5 @@ def i2c_frame_word(byte: int, *, start=False, stop=False, nack=False, read=False
 def i2c_decode(word: int):
     """RX word -> (data byte, acked)"""
     return (word >> 1) & 0xFF, (word & 1) == 0
+
 
