@@ -32,7 +32,7 @@ Pin numbers used by the state machines: 0-7 = uio[0..7], 8-14 = uo[0..6],
 
 Included programs (sw/programs): UART, SPI controller modes 0-3, I2C controller,
 WS2812, HDLC, CAN 2.0A node, USB 1.1 low-speed device, 10BASE-T transmit (at a
-40 MHz clock), 16-pin logic capture.
+40 MHz clock), 16-pin logic capture, I2C and SPI target, JTAG controller, PS/2.
 
 ## How to test
 
@@ -57,5 +57,7 @@ The cocotb testbench in `test/` shows the configuration for every protocol.
 None required for UART TX (connect uo[0] to a USB-UART adapter). SPI and I2C
 tests need a target device on a Pmod on the uio pins (I2C needs pull-ups and
 a 3.3 V device; uio pins are open-drain driven by the I2C program). CAN needs a 3.3 V
-transceiver, USB a 1.5 kOhm pull-up on D- and series resistors.
+transceiver, USB a 1.5 kOhm pull-up on D- and series resistors, PS/2 pull-ups and
+a shifter between its 5 V and the chip's 3.3 V, 10BASE-T a line driver and a transformer.
+
 
