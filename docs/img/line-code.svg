@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 470" width="960" height="470" role="img" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"><title>A line code is a loaded table</title><desc>A short Python function is compiled into a table, proved reversible, and turns bits into the USB waveform.</desc>
+<defs><marker id="a0" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#5c5c5c"/></marker><marker id="a1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#257de0"/></marker><marker id="a2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#f47230"/></marker><marker id="a3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#00b894"/></marker></defs>
+<rect width="960" height="470" rx="10" fill="#ffffff"/>
+<text x="24" y="34" font-size="17" fill="#191919" text-anchor="start" font-weight="600"  xml:space="preserve">A line code is a function that you write, not a block in the chip</text>
+<text x="24" y="54" font-size="13" fill="#5c5c5c" text-anchor="start" font-weight="400"  xml:space="preserve">USB as the example: a 0 inverts the line, a 1 keeps it, and after six 1s a 0 is added</text>
+<rect x="24" y="74" width="470" height="158" rx="6" fill="#f7f7f7" stroke="#c9c9c9" stroke-width="1"/>
+<text x="40" y="98" font-size="13" fill="#191919" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">def usb(state, bit):</text>
+<text x="40" y="118" font-size="13" fill="#191919" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">    level, ones = state</text>
+<text x="40" y="138" font-size="13" fill="#191919" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">    if ones == 6:                      # add a 0</text>
+<text x="40" y="158" font-size="13" fill="#191919" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">        return stuff((level ^ 1, 0), level ^ 1)</text>
+<text x="40" y="178" font-size="13" fill="#191919" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">    if bit:                            # keep</text>
+<text x="40" y="198" font-size="13" fill="#191919" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">        return enc((level, ones + 1), level)</text>
+<text x="40" y="218" font-size="13" fill="#191919" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">    return enc((level ^ 1, 0), level ^ 1)   # invert</text>
+<path d="M498 153H556" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a0)"/>
+<text x="527" y="143" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">compile</text>
+<rect x="562" y="74" width="176" height="158" rx="6" fill="#ddf6f0" stroke="#00b894" stroke-width="1.5"/>
+<text x="650" y="98" font-size="14" fill="#191919" text-anchor="middle" font-weight="600"  xml:space="preserve">table in SRAM</text>
+<text x="584" y="122" font-size="11.5" fill="#5c5c5c" text-anchor="start" font-weight="400"  xml:space="preserve">state, bit</text>
+<text x="716" y="122" font-size="11.5" fill="#5c5c5c" text-anchor="end" font-weight="400"  xml:space="preserve">next, line</text>
+<text x="584" y="142" font-size="13" fill="#191919" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve"> 0, 0</text>
+<text x="716" y="142" font-size="13" fill="#191919" text-anchor="end" font-weight="400" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve"> 7, 0</text>
+<text x="584" y="160" font-size="13" fill="#191919" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve"> 0, 1</text>
+<text x="716" y="160" font-size="13" fill="#191919" text-anchor="end" font-weight="400" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve"> 1, 1</text>
+<text x="584" y="178" font-size="13" fill="#191919" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve"> 1, 0</text>
+<text x="716" y="178" font-size="13" fill="#191919" text-anchor="end" font-weight="400" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve"> 7, 0</text>
+<text x="584" y="196" font-size="13" fill="#191919" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve"> 1, 1</text>
+<text x="716" y="196" font-size="13" fill="#191919" text-anchor="end" font-weight="400" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve"> 2, 1</text>
+<text x="650" y="216" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">… 14 states in all</text>
+<path d="M742 153H790" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a0)"/>
+<text x="766" y="143" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">prove</text>
+<rect x="796" y="74" width="140" height="158" rx="6" fill="#f2f2f2" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="866" y="130" font-size="14" fill="#191919" text-anchor="middle" font-weight="600"  xml:space="preserve">The receiver</text>
+<text x="866" y="150" font-size="14" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">returns every</text>
+<text x="866" y="170" font-size="14" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">message, of</text>
+<text x="866" y="190" font-size="14" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">any length.</text>
+<text x="24" y="290" font-size="14" fill="#191919" text-anchor="start" font-weight="600"  xml:space="preserve">bits</text>
+<text x="24" y="307" font-size="12" fill="#5c5c5c" text-anchor="start" font-weight="400"  xml:space="preserve">from the SM</text>
+<text x="24" y="370" font-size="14" fill="#191919" text-anchor="start" font-weight="600"  xml:space="preserve">line</text>
+<path d="M130 268V404" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<rect x="133" y="272" width="56" height="30" rx="4" fill="#e6f0fc" stroke="#257de0" stroke-width="1"/>
+<text x="161.0" y="292" font-size="15" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">0</text>
+<path d="M192 268V404" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<rect x="195" y="272" width="56" height="30" rx="4" fill="#e6f0fc" stroke="#257de0" stroke-width="1"/>
+<text x="223.0" y="292" font-size="15" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">1</text>
+<path d="M254 268V404" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<rect x="257" y="272" width="56" height="30" rx="4" fill="#e6f0fc" stroke="#257de0" stroke-width="1"/>
+<text x="285.0" y="292" font-size="15" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">0</text>
+<path d="M316 268V404" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<rect x="319" y="272" width="56" height="30" rx="4" fill="#e6f0fc" stroke="#257de0" stroke-width="1"/>
+<text x="347.0" y="292" font-size="15" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">1</text>
+<path d="M378 268V404" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<rect x="381" y="272" width="56" height="30" rx="4" fill="#e6f0fc" stroke="#257de0" stroke-width="1"/>
+<text x="409.0" y="292" font-size="15" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">1</text>
+<path d="M440 268V404" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<rect x="443" y="272" width="56" height="30" rx="4" fill="#e6f0fc" stroke="#257de0" stroke-width="1"/>
+<text x="471.0" y="292" font-size="15" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">1</text>
+<path d="M502 268V404" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<rect x="505" y="272" width="56" height="30" rx="4" fill="#e6f0fc" stroke="#257de0" stroke-width="1"/>
+<text x="533.0" y="292" font-size="15" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">1</text>
+<path d="M564 268V404" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<rect x="567" y="272" width="56" height="30" rx="4" fill="#e6f0fc" stroke="#257de0" stroke-width="1"/>
+<text x="595.0" y="292" font-size="15" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">1</text>
+<path d="M626 268V404" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<rect x="629" y="272" width="56" height="30" rx="4" fill="#e6f0fc" stroke="#257de0" stroke-width="1"/>
+<text x="657.0" y="292" font-size="15" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">1</text>
+<path d="M688 268V404" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<rect x="691" y="272" width="56" height="30" rx="4" fill="#fdebe1" stroke="#f47230" stroke-width="1.5"/>
+<text x="719.0" y="292" font-size="15" fill="#191919" text-anchor="middle" font-weight="600"  xml:space="preserve">+0</text>
+<path d="M750 268V404" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<rect x="753" y="272" width="56" height="30" rx="4" fill="#e6f0fc" stroke="#257de0" stroke-width="1"/>
+<text x="781.0" y="292" font-size="15" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">1</text>
+<path d="M812 268V404" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<rect x="815" y="272" width="56" height="30" rx="4" fill="#e6f0fc" stroke="#257de0" stroke-width="1"/>
+<text x="843.0" y="292" font-size="15" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">0</text>
+<path d="M874 268V404" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<rect x="877" y="272" width="56" height="30" rx="4" fill="#e6f0fc" stroke="#257de0" stroke-width="1"/>
+<text x="905.0" y="292" font-size="15" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">0</text>
+<path d="M936 268V404" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<path d="M110 340H130V392H192V392H254V340H316V340H378V340H440V340H502V340H564V340H626V340H688V392H750V392H812V340H874V392H936" fill="none" stroke="#00b894" stroke-width="3" stroke-linejoin="round"/>
+<text x="719.0" y="424" font-size="13" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">added by the table</text>
+<path d="M719.0 410V398" fill="none" stroke="#5c5c5c" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="24" y="452" font-size="13" fill="#5c5c5c" text-anchor="start" font-weight="400"  xml:space="preserve">The state machine sends plain bits and spends no instruction on stuffing. CAN, HDLC, Manchester or your own code: load another table.</text>
+</svg>

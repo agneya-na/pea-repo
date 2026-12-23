@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 430" width="960" height="430" role="img" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"><title>Two state machines share one execute unit</title><desc>SM0 ticks every 3 clocks, SM1 every 2. Late instructions run one clock later, yet every pin change comes exactly 3 clocks after its tick.</desc>
+<defs><marker id="a0" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#5c5c5c"/></marker><marker id="a1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#257de0"/></marker><marker id="a2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#f47230"/></marker><marker id="a3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#00b894"/></marker></defs>
+<rect width="960" height="430" rx="10" fill="#ffffff"/>
+<text x="24" y="34" font-size="17" fill="#191919" text-anchor="start" font-weight="600"  xml:space="preserve">Two machines, one execute unit, exact timing</text>
+<text x="24" y="54" font-size="13" fill="#5c5c5c" text-anchor="start" font-weight="400"  xml:space="preserve">SM0 has a tick every 3 clocks, SM1 every 2. Every pin changes 3 clocks after its tick, even when the instruction had to run late.</text>
+<path d="M190 82V372" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<path d="M242 82V372" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<path d="M294 82V372" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<path d="M346 82V372" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<path d="M398 82V372" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<path d="M450 82V372" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<path d="M502 82V372" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<path d="M554 82V372" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<path d="M606 82V372" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<path d="M658 82V372" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<path d="M710 82V372" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<path d="M762 82V372" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<path d="M814 82V372" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<path d="M866 82V372" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<path d="M918 82V372" fill="none" stroke="#e6e6e6" stroke-width="1" stroke-linejoin="round"/>
+<text x="216.0" y="96" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">0</text>
+<text x="268.0" y="96" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">1</text>
+<text x="320.0" y="96" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">2</text>
+<text x="372.0" y="96" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">3</text>
+<text x="424.0" y="96" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">4</text>
+<text x="476.0" y="96" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">5</text>
+<text x="528.0" y="96" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">6</text>
+<text x="580.0" y="96" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">7</text>
+<text x="632.0" y="96" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">8</text>
+<text x="684.0" y="96" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">9</text>
+<text x="736.0" y="96" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">10</text>
+<text x="788.0" y="96" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">11</text>
+<text x="840.0" y="96" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">12</text>
+<text x="892.0" y="96" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">13</text>
+<text x="24" y="96" font-size="13" fill="#5c5c5c" text-anchor="start" font-weight="400"  xml:space="preserve">clock</text>
+<text x="24" y="126" font-size="14" fill="#191919" text-anchor="start" font-weight="600"  xml:space="preserve">SM0 is due</text>
+<text x="24" y="158" font-size="14" fill="#191919" text-anchor="start" font-weight="600"  xml:space="preserve">SM1 is due</text>
+<text x="24" y="200" font-size="14" fill="#191919" text-anchor="start" font-weight="600"  xml:space="preserve">execute unit</text>
+<text x="24" y="217" font-size="12" fill="#5c5c5c" text-anchor="start" font-weight="400"  xml:space="preserve">even: SM0, odd: SM1</text>
+<text x="24" y="262" font-size="14" fill="#191919" text-anchor="start" font-weight="600"  xml:space="preserve">pin of SM0</text>
+<text x="24" y="326" font-size="14" fill="#191919" text-anchor="start" font-weight="600"  xml:space="preserve">pin of SM1</text>
+<circle cx="216.0" cy="121" r="7" fill="#257de0"/>
+<circle cx="372.0" cy="121" r="7" fill="#257de0"/>
+<circle cx="528.0" cy="121" r="7" fill="#257de0"/>
+<circle cx="684.0" cy="121" r="7" fill="#257de0"/>
+<circle cx="840.0" cy="121" r="7" fill="#257de0"/>
+<circle cx="268.0" cy="153" r="7" fill="#f47230"/>
+<circle cx="372.0" cy="153" r="7" fill="#f47230"/>
+<circle cx="476.0" cy="153" r="7" fill="#f47230"/>
+<circle cx="580.0" cy="153" r="7" fill="#f47230"/>
+<circle cx="684.0" cy="153" r="7" fill="#f47230"/>
+<circle cx="788.0" cy="153" r="7" fill="#f47230"/>
+<circle cx="892.0" cy="153" r="7" fill="#f47230"/>
+<rect x="192" y="182" width="48" height="34" rx="4" fill="#257de0"/>
+<text x="216.0" y="204" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600"  xml:space="preserve">SM0</text>
+<rect x="244" y="182" width="48" height="34" rx="4" fill="#f47230"/>
+<text x="268.0" y="204" font-size="13" fill="#191919" text-anchor="middle" font-weight="600"  xml:space="preserve">SM1</text>
+<rect x="296" y="182" width="48" height="34" rx="4" fill="#f2f2f2" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="348" y="182" width="48" height="34" rx="4" fill="#f47230"/>
+<text x="372.0" y="204" font-size="13" fill="#191919" text-anchor="middle" font-weight="600"  xml:space="preserve">SM1</text>
+<rect x="400" y="182" width="48" height="34" rx="4" fill="#257de0"/>
+<text x="424.0" y="204" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600"  xml:space="preserve">SM0</text>
+<text x="424.0" y="231" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">late</text>
+<rect x="452" y="182" width="48" height="34" rx="4" fill="#f47230"/>
+<text x="476.0" y="204" font-size="13" fill="#191919" text-anchor="middle" font-weight="600"  xml:space="preserve">SM1</text>
+<rect x="504" y="182" width="48" height="34" rx="4" fill="#257de0"/>
+<text x="528.0" y="204" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600"  xml:space="preserve">SM0</text>
+<rect x="556" y="182" width="48" height="34" rx="4" fill="#f47230"/>
+<text x="580.0" y="204" font-size="13" fill="#191919" text-anchor="middle" font-weight="600"  xml:space="preserve">SM1</text>
+<rect x="608" y="182" width="48" height="34" rx="4" fill="#f2f2f2" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="660" y="182" width="48" height="34" rx="4" fill="#f47230"/>
+<text x="684.0" y="204" font-size="13" fill="#191919" text-anchor="middle" font-weight="600"  xml:space="preserve">SM1</text>
+<rect x="712" y="182" width="48" height="34" rx="4" fill="#257de0"/>
+<text x="736.0" y="204" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600"  xml:space="preserve">SM0</text>
+<text x="736.0" y="231" font-size="12" fill="#5c5c5c" text-anchor="middle" font-weight="400"  xml:space="preserve">late</text>
+<rect x="764" y="182" width="48" height="34" rx="4" fill="#f47230"/>
+<text x="788.0" y="204" font-size="13" fill="#191919" text-anchor="middle" font-weight="600"  xml:space="preserve">SM1</text>
+<rect x="816" y="182" width="48" height="34" rx="4" fill="#257de0"/>
+<text x="840.0" y="204" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600"  xml:space="preserve">SM0</text>
+<rect x="868" y="182" width="48" height="34" rx="4" fill="#f47230"/>
+<text x="892.0" y="204" font-size="13" fill="#191919" text-anchor="middle" font-weight="600"  xml:space="preserve">SM1</text>
+<path d="M190 274H346V244H502V274H658V244H814V274H918" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M190 338H398V308H502V338H606V308H710V338H814V308H918" fill="none" stroke="#f47230" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M372.0 130V180" fill="none" stroke="#257de0" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<path d="M372.0 218V290" fill="none" stroke="#257de0" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<path d="M372.0 290H500" fill="none" stroke="#257de0" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a1)"/>
+<text x="444.8" y="303" font-size="12" fill="#191919" text-anchor="middle" font-weight="400"  xml:space="preserve">3 clocks</text>
+<text x="24" y="392" font-size="13" fill="#5c5c5c" text-anchor="start" font-weight="400"  xml:space="preserve">At clock 3, SM0 is due but the unit belongs to SM1. SM0 runs at clock 4 with the pins as they were at clock 3, and its</text>
+<text x="24" y="410" font-size="13" fill="#5c5c5c" text-anchor="start" font-weight="400"  xml:space="preserve">output still changes at clock 6. A proof covers all programs: neither machine can disturb the other.</text>
+</svg>
