@@ -138,16 +138,16 @@ async def reset(dut, clk_ps=None):
 # protocol models
 # ---------------------------------------------------------------------------
 async def uart_decode(get_bit, baud, n):
-    bit_ns = 1e9 / baud
+    bit_ns = round(1e9 / baud, 3)
     out = []
     while len(out) < n:
         while get_bit() == 1:
             await Timer(10, unit="ns")
-        await Timer(bit_ns * 1.5, unit="ns")
+        await Timer(bit_ns * 1.5, unit="ns", round_mode="round")
         v = 0
         for i in range(8):
             v |= get_bit() << i
-            await Timer(bit_ns, unit="ns")
+            await Timer(bit_ns, unit="ns", round_mode="round")
         assert get_bit() == 1, f"UART stop bit low after byte {v:#04x}"
         out.append(v)
     return out
@@ -326,9 +326,18 @@ async def test_registers(dut):
 
 @cocotb.test()
 async def test_uart_tx(dut):
-    """UART TX at 1 Mbaud on uo[0], fractional divider (7.5)."""
+    """UART TX at 1 Mbaud on uo[0], fractional divider."""
+    await uart_tx_check(dut, 1_000_000)
+
+
+@cocotb.test(skip=GL)
+async def test_uart_tx_115200(dut):
+    """The usual baud rate, for which the divider is not a round number."""
+    await uart_tx_check(dut, 115_200)
+
+
+async def uart_tx_check(dut, baud):
     b = await reset(dut)
-    baud = 1_000_000
     p = PROGS["uart_tx"]
     await b.load(p, 0)
     await b.config(0, p, 0, 8 * baud, out_base=H.UO(0), out_count=1, sideset_base=H.UO(0))
@@ -337,8 +346,8 @@ async def test_uart_tx(dut):
     mon = cocotb.start_soon(uart_decode(lambda: b.uo(0), baud, len(msg)))
     for i in range(0, len(msg), 4):
         await b.write(H.R_FIFO0 + 0, msg[i:i + 4])
-        await Timer(40, unit="us")
-    got = await with_timeout(mon, 200, "us")
+        await Timer(40e6 // baud, unit="us")
+    got = await with_timeout(mon, 200e6 // baud, "us")
     assert got == msg, f"got {got}"
 
 
@@ -417,14 +426,24 @@ async def i2c_xfer(b, sm, words):
 
 @cocotb.test()
 async def test_i2c(dut):
-    """I2C master @400 kHz: register write, repeated-start read, NACK, clock stretching."""
+    """I2C controller at 400 kHz: register write, repeated-start read, NACK, clock stretching."""
+    await i2c_check(dut, 400e3)
+
+
+@cocotb.test(skip=GL)
+async def test_i2c_100k(dut):
+    """The same at 100 kHz."""
+    await i2c_check(dut, 100e3)
+
+
+async def i2c_check(dut, scl):
     b = await reset(dut)
     dut.od_mask.value = 0b0011_0000
     slave = I2CSlave(b, 0x50, sda=4, scl=5, stretch_clks=150)
     cocotb.start_soon(slave.run())
     p = PROGS["i2c"]
     await b.load(p, 0, 3)
-    await b.config(3, p, 0, 11 * 400e3,
+    await b.config(3, p, 0, 11 * scl,
                    out_base=H.UIO(4), out_count=1, set_base=H.UIO(4), set_count=1,
                    in_base=H.UIO(4), sideset_base=H.UIO(5),
                    out_right=True, in_right=False, fifo_bytes=2)
@@ -658,3 +677,4 @@ async def test_imem_access(dut):
         await b.write(H.R_IMEM_ADDR, [addr + 3])                  # one word
         assert int.from_bytes(bytes(await b.read(H.R_IMEM_DATA, 4)), "little") == want[3]
     assert not glitch, f"running program disturbed: {glitch[:5]}"
+
