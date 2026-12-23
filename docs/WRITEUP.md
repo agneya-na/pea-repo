@@ -80,12 +80,13 @@ microcontroller rewrites one `set y, <address>` instruction in the running progr
 Same library and script for both. The first version was laid out by the Tiny Tapeout flow and
 passed timing at 37 MHz in all corners, and so was the second.
 
-Third version: 406,000 um2, with a third less delay in the longest path (see the
-[README](../README.md#numbers) for all numbers).
+Third version: 406,000 um2 in the same measure. In the layout its longest path is 17.5 ns against 23.4, and
+it meets 50 MHz in all corners (all numbers are in the [README](../README.md#numbers)).
 
-The path estimates come from a small timing calculator run on the synthesized netlist, with the foundry's
-slow-corner cell data and a wire load chosen so that it reproduces the second version's layout: 24.0 ns
-against the measured 23.4. They are good for comparing versions. The layout has the last word.
+To compare ideas without a three-hour layout run each, we wrote a small timing calculator for the synthesized
+netlist. It uses the foundry's slow-corner cell data and a wire load chosen to reproduce the second version's
+layout. It ranked the changes well but promised too much for the result: 16.0 ns, and the layout gave 17.5.
+The difference is in a few long wires driven by the smallest gates.
 
 ### Warnings from the layout
 
@@ -93,8 +94,10 @@ The second version passed every check, with warnings. We went through all of the
 
 - **39 linter warnings**, all "unused signal": 32 in the empty SRAM shells, 7 ours. All gone.
 - **333 slew and 48 capacitance warnings.** The flow repairs these with typical-corner cell data. In the slow
-  corner edges are 1.5 times slower, and 294 of the 333 slew warnings appear only there. The repair margins
-  are raised to match (`src/config.json`). The next layout run will show whether any are left.
+  corner edges are 1.5 times slower, and 294 of the 333 slew warnings appear only there. With the repair
+  margins raised to match (`src/config.json`) and less logic on wide nets, 93 and 13 are left. All 93 are
+  slow-corner only. Twelve of the 13 are SRAM outputs loaded a little above the macro's 0.064 pF limit. These slow
+  edges are part of the timing result, which passes.
 - **"Check connectivity failed" on VPWR and VGND.** The check runs before the step that adds the SRAM's power
   stripes. The finished layout is connected: the extracted netlist has every supply pin of all three
   macros on VPWR or VGND, and LVS matches.
@@ -172,3 +175,4 @@ the RTL, the compiler, the programs, the tests, the proofs and the drafts of the
 under the author's direction. The author ran the layout flow. For that reason the
 checks lean on things that do not depend on trusting the writer: independent reference
 models, proofs, and planted bugs.
+
