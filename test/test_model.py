@@ -147,3 +147,4 @@ async def test_random_programs(dut):
             got = [int.from_bytes(bytes(raw[k:k + 4]), "little") for k in range(0, 4 * n, 4)]
             assert got == frozen[sm][:n], f"round {rnd} SM{sm} RX FIFO"
     dut._log.info(f"{ROUNDS} rounds, {compared} clocks compared, {stores} stores, {executed} state machines moved")
+
