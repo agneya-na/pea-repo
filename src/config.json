@@ -103,8 +103,9 @@
   "ERROR_ON_PDN_VIOLATIONS": 0,
   "ERROR_ON_ILLEGAL_OVERLAPS": 0,
 
-  "//": "Checks on the finished layout that every power shape is connected, and how far the supply drops.",
-  "RUN_IRDROP_REPORT": 1,
+  "//": "Off: with LibreLane 3.1.0rc1 this step stops on a false short at the SRAMs (PSM-0043, PSM-0069). See",
+  "//": "docs/WRITEUP.md. tools/check_sram_power.py checks the SRAM power on the finished GDS instead.",
+  "RUN_IRDROP_REPORT": 0,
 
   "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
   "//": "!!! DO NOT CHANGE ANYTHING BELOW THIS POINT !!!",
@@ -149,3 +150,4 @@
   "//": "Only export pin area in LEF (without any connected nets)",
   "MAGIC_WRITE_LEF_PINONLY": 1
 }
+
