@@ -7,6 +7,8 @@ An open-source protocol emulator ASIC for the Jane Street competition on Tiny Ta
 Manchester, bit stuffing or a code you invent today is a table that you load, compiled from a
 few lines of Python and proved to be reversible.
 
+![USB bit stuffing and NRZI from a table](docs/img/line-code.svg)
+
 - [Write-up](docs/WRITEUP.md): the idea, the architecture, what works and what does not
 - [Architecture, ISA and register map](docs/ISA.md), with a guide to writing a line code
 - [Verification](docs/VERIFICATION.md)
@@ -19,6 +21,7 @@ few lines of Python and proved to be reversible.
 | WS2812 | LEDs |
 | 10BASE-T transmit | frames up to 948 bytes from one state machine, at a 40 MHz clock |
 | Logic capture | 16 pins, 460 samples, one every 8 clocks |
+| I2C target, SPI target, JTAG, PS/2 | added after the layout was finished, as programs only |
 
 ## Numbers
 
@@ -103,6 +106,7 @@ sw/programs/      the protocols
 sw/micropython/   demo-board driver and generated tables
 test/             cocotb tests
 formal/           proofs
+tools/            check of the SRAM power on the finished layout
 librelane_plugin_sram_pdn.py, odb_stripes.py    power for the SRAM macros
 ```
 
