@@ -33,6 +33,9 @@ cd sw && python -m pea.linecode      # line codes: sizes and proofs
 | `test_can_node` | reference node: receive and acknowledge, CRC error, transmit with and without acknowledge, lost arbitration and retry |
 | `test_ethernet_tx` | shortest frame and a 948-byte one from chip memory: preamble, Manchester, CRC-32 against zlib, end-of-frame pulse, with a UART running on another SM |
 | `test_capture` | 460 samples of the pins, exactly 8 clocks apart, while the sibling runs from the same memory |
+| `test_targets` | the chip as I2C target and SPI target at the same time, against controller models: wrong address, repeated START, reads past the data, address changed while running, lines released |
+| `test_jtag` | IDCODE, instruction scan and BYPASS on a TAP model at 5 MHz |
+| `test_ps2` | frames in both directions, a parity error |
 | `test_random_programs` | random legal programs and configurations on all four SMs, every output latch bit compared with `sw/pea/model.py` on every clock, RX FIFOs, IRQ flags and both memories at the end (RTL only) |
 
 `MODEL_ROUNDS=40 make COCOTB_TEST_MODULES=test_model` runs a longer random comparison.
