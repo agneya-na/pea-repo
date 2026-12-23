@@ -1,0 +1,23 @@
+; PS/2, both ends. DATA and CLK are open drain.
+
+; Computer side: IN base = DATA, then CLK. Shift right, autopush 11, rx_msb_align,
+; FIFO words of 2 bytes: host.ps2_decode checks start, parity and stop.
+.program ps2_rx
+.wrap_target
+    wait 0 pin 1
+    in pins, 1
+    wait 1 pin 1
+.wrap
+
+; Keyboard or mouse side: OUT pin = DATA, SIDESET pin = CLK (pindirs, 1 pulls low).
+; Tick = 4 x CLK (10 to 16.7 kHz). FIFO words of 2 bytes: host.ps2_encode.
+.program ps2_tx
+.side_set 1 opt pindirs
+.wrap_target
+    pull block
+    set x, 10
+bit:
+    out pindirs, 1
+    nop side 1 [1]
+    jmp x-- bit side 0
+.wrap

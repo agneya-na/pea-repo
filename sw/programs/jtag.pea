@@ -1,0 +1,11 @@
+; JTAG controller. OUT pins = TDI, TMS (count 2), SIDESET pin = TCK, IN pin = TDO.
+; Tick = 4 x TCK. Shift right, autopull 16, autopush 8, rx_msb_align.
+; Every 2 bytes written (host.jtag_shift) make 8 clocks and one RX word of 2 bytes
+; with TDO in the upper one, first bit in bit 0.
+.program jtag
+.side_set 1
+.wrap_target
+    out pins, 2   side 0 [1]
+    nop           side 1
+    in pins, 1    side 1        ; late: TDO has had 3 ticks since the falling edge
+.wrap

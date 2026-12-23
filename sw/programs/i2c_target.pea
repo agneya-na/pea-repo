@@ -1,0 +1,88 @@
+; I2C target (device side) with 7-bit address, START, repeated START and STOP.
+; Two state machines of a pair, both with IN base = SDA (SCL = SDA + 1):
+;
+; i2c_start watches for START, SDA falling while SCL is high, and raises internal
+; pin 15. JMP pin = SCL, SET pin = 15.
+.program i2c_start
+.wrap_target
+again:
+    wait 1 pin 0
+    wait 0 pin 0
+    jmp pin seen
+    jmp again
+seen:
+    set pins, 1
+.wrap
+
+; i2c_target talks. JMP pin = SET pin = 15, OUT = SIDESET pin = SDA (pindirs: 1 pulls
+; low). Shift left, tx_msb_align, FIFO words of 2 bytes:
+;   RX: 0xFFFE we are written to, 0xFFFF we are read, 0x00dd a byte written to us
+;   TX: the bytes to answer with (host.i2c_target_tx); 0xFF is sent when there is none
+; Tick of 80 ns or faster for 400 kHz.
+; The host can change the address in the running program (label address).
+.program i2c_target
+.side_set 1 opt pindirs
+.define ADDR 0x50
+.wrap_target
+idle:
+    wait 1 jmppin 0
+started:
+    set pins, 0
+    wait 0 pin 1
+    mov isr, null
+    set x, 6
+addrbit:
+    wait 1 pin 1
+    in pins, 1
+    wait 0 pin 1
+    jmp x-- addrbit
+    mov x, isr
+address:
+    set y, ADDR
+    jmp x!=y idle
+    mov isr, ~null
+    wait 1 pin 1
+    in pins, 1              ; 1: read
+    wait 0 pin 1
+    nop side 1              ; acknowledge
+    mov x, ~isr
+    push noblock
+    wait 1 pin 1
+    wait 0 pin 1
+    jmp !x read
+
+write:
+    nop side 0
+    mov isr, null
+    set x, 7
+wbit:
+    wait 1 pin 1
+    in pins, 1
+    wait 0 pin 1
+    jmp pin started         ; that was no bit but a START, perhaps after a STOP
+    jmp x-- wbit
+    push noblock
+    nop side 1
+    wait 1 pin 1
+    wait 0 pin 1
+    jmp write
+
+read:
+    mov x, ~null
+    pull noblock
+    mov osr, ~osr           ; a 0 pulls low
+    set x, 7
+rbit:
+    out pindirs, 1
+    wait 1 pin 1
+    wait 0 pin 1
+    jmp x-- rbit
+    nop side 0
+    mov isr, null
+    wait 1 pin 1
+    in pins, 1
+    wait 0 pin 1
+    mov x, isr
+    mov isr, null
+    jmp !x read             ; acknowledged: next byte
+.wrap

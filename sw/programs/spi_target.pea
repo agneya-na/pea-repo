@@ -1,0 +1,33 @@
+; SPI target (device side), mode 0, MSB first.
+; IN base = MOSI, then SCK, then CS (active low). OUT pin = MISO. Shift left,
+; autopush 8, tx_msb_align. Answers come from the TX FIFO, one word per byte;
+; 0xFF is sent when it is empty. SCK up to clock / 40.
+; The next answer is fetched as soon as a byte ends. So after a transfer (IRQ 2),
+; write the new answers and restart this state machine without clearing its FIFOs.
+; That also drops a byte that was cut short.
+
+.program spi_target
+    mov x, ~null            ; what a pull finds in an empty FIFO
+.wrap_target
+    wait 0 pin 2            ; selected
+    pull noblock
+    set y, 7
+bit:
+    out pins, 1
+    wait 1 pin 1
+    in pins, 1
+    wait 0 pin 1
+    jmp y-- bit
+.wrap
+
+; Lets go of MISO while CS is high, for a shared bus, and raises IRQ 2 when a
+; transfer ends. Any other state machine.
+; IN base = CS, SET pin = MISO.
+.program spi_target_oe
+.wrap_target
+    wait 0 pin 0
+    set pindirs, 1
+    wait 1 pin 0
+    set pindirs, 0
+    irq 2
+.wrap
