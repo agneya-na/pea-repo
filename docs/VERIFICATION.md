@@ -17,9 +17,9 @@ cd sw && python -m pea.linecode      # line codes: sizes and proofs
 | test | covers |
 |------|--------|
 | `test_registers` | ID, configuration read-back on all SMs, host pin control |
-| `test_uart_tx`, `test_uart_rx` | 1 Mbaud, fractional divider, framing error |
+| `test_uart_tx`, `test_uart_tx_115200`, `test_uart_rx` | 1 Mbaud, fractional divider, framing error; transmit at 115200 too |
 | `test_spi_modes` | modes 0-3 on SM0-SM3, full duplex, random data |
-| `test_i2c` | write, repeated-start read, NACK, clock stretching |
+| `test_i2c`, `test_i2c_100k` | 400 and 100 kHz: write, repeated-start read, NACK, clock stretching |
 | `test_chain_bridge` | UART receiver chained into a UART transmitter, no host traffic |
 | `test_chain_and_host` | the host and a chained SM write one FIFO, also in the same clock |
 | `test_irq_handshake` | IRQ set, wait, clear between SMs and host |
@@ -83,3 +83,4 @@ These were planted in the second version, in parts that have changed little sinc
 
 - No FPGA or silicon test yet.
 - The line-code engine's RTL has no formal proof, only simulation.
+
