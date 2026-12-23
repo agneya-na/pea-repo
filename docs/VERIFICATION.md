@@ -83,7 +83,14 @@ These were planted in the second version, in parts that have changed little sinc
 | the receiver does not re-align on edges | line codes, HDLC, USB |
 | the CRC register rotates instead of shifting | `crc*` |
 
+## SRAM power
+
+`tools/check_sram_power.py` reads the finished GDS and DEF. All 49 VPWR and 49 VGND stripes over the three
+macros touch their own supply columns and no other metal. With the two nets swapped, it reports errors
+on every macro.
+
 ## Not verified
 
 - No FPGA or silicon test yet.
 - The line-code engine's RTL has no formal proof, only simulation.
+
