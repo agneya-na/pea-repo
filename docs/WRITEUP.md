@@ -114,8 +114,14 @@ The second version passed every check, with warnings. We went through all of the
   slow-corner only. Twelve of the 13 are SRAM outputs loaded a little above the macro's 0.064 pF limit. These slow
   edges are part of the timing result, which passes.
 - **"Check connectivity failed" on VPWR and VGND.** The check runs before the step that adds the SRAM's power
-  stripes. The finished layout is connected: the extracted netlist has every supply pin of all three
-  macros on VPWR or VGND, and LVS matches.
+  stripes, so at that point it is true. The finished layout is connected: the extracted netlist has every supply
+  pin of all three macros on VPWR or VGND, and LVS matches.
+- **The IR-drop report is off.** We turned it on, and it stopped the flow with 43 "shorted shapes" on VPWR (PSM-0043).
+  All 43 are places where a stripe crosses the gap between the SRAM's `VDD!` and `VDDARRAY!` columns. The macro's
+  abstract marks this gap as blocked. In the macro's GDS there is no metal in it, so nothing is shorted.
+  Two other entries found the same, and one reports that Tiny Tapeout's own SRAM example stops there too with this
+  version of LibreLane. `tools/check_sram_power.py` does the check on the real shapes: every
+  stripe over the SRAMs touches its own supply and no other metal. We have no figure for the voltage drop.
 - **Synchroniser bypass.** Not a warning, but found on the way: with the
   synchroniser bypassed, raw pins went straight into the execute logic. They now pass one flip-flop.
 
