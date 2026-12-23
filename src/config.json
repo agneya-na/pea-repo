@@ -103,8 +103,8 @@
   "ERROR_ON_PDN_VIOLATIONS": 0,
   "ERROR_ON_ILLEGAL_OVERLAPS": 0,
 
-  "//": "The IR-drop report stops the flow on stripes that cross a macro; LVS checks the power connections.",
-  "RUN_IRDROP_REPORT": 0,
+  "//": "Checks on the finished layout that every power shape is connected, and how far the supply drops.",
+  "RUN_IRDROP_REPORT": 1,
 
   "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
   "//": "!!! DO NOT CHANGE ANYTHING BELOW THIS POINT !!!",
@@ -149,3 +149,4 @@
   "//": "Only export pin area in LEF (without any connected nets)",
   "MAGIC_WRITE_LEF_PINONLY": 1
 }
+
