@@ -22,6 +22,8 @@ in SRAM. You describe a code as a Python function of a few lines. A compiler tur
 it into a table and proves that the receiver undoes the transmitter for every
 possible message.
 
+![USB bit stuffing and NRZI from a table](img/line-code.svg)
+
 | line code | states, transmit + receive |
 |---|---|
 | USB (NRZI, stuffing, finds SYNC) | 16 + 22 |
@@ -39,6 +41,8 @@ loaded at once.
 
 ## Architecture
 
+![Block diagram](img/architecture.svg)
+
 Four state machines (SMs) run the conversation. The instruction set follows PIO, with
 separate delay and side-set fields, longer delays, 256 instructions per pair of SMs,
 and instructions for the line-code engine and its CRC. [ISA.md](ISA.md) has the details.
@@ -50,6 +54,8 @@ alternate clocks. The danger is timing: if a tick falls in the other machine's c
 its pins would move one clock late. So a late instruction uses the pins as they were at
 its tick, and an early one's pin writes wait one clock. Every write reaches the pins the
 same number of clocks after its tick. Programs cannot tell that they share.
+
+![Two state machines on one execute unit, clock by clock](img/sharing.svg)
 
 **Waiting is preparation.** The machines trade places every clock: two sets of registers form a ring,
 and the execute unit only ever looks at one of them. The other machine's clock is not wasted.
@@ -88,6 +94,15 @@ netlist. It uses the foundry's slow-corner cell data and a wire load chosen to r
 layout. It ranked the changes well but promised too much for the result: 16.0 ns, and the layout gave 17.5.
 The difference is in a few long wires driven by the smallest gates.
 
+### The layout
+
+![Flip-flops by block](img/layout-map.svg)
+
+Nobody told the tools where to put anything but the SRAMs. The two pairs of state machines settled mostly near their own
+program memory and the line-code engine around its table.
+
+![Layout render](img/layout.jpg)
+
 ### Warnings from the layout
 
 The second version passed every check, with warnings. We went through all of them.
@@ -119,12 +134,24 @@ All are programs plus a table. The hardware contains none of them.
 | USB 1.1 low-speed device | 96 | host model: control transfers, NAK, CRC5 and CRC16, turnaround time, host clock off by 1 % |
 | 10BASE-T transmit | 17 | Manchester decoder, preamble, CRC-32 |
 | logic capture, 16 pins | 9 | sample distance and values |
+| **added after the layout was finished:** | | |
+| I2C target | 51 + 5 | controller model: address, repeated START, read past the end, new address while running |
+| SPI target, releases MISO | 9 + 5 | controller model, at the same time as the I2C target |
+| JTAG controller | 3 | TAP model: IDCODE, instruction scan, BYPASS |
+| PS/2, computer and keyboard side | 3, 5 | frame and parity, damaged frame |
+
+The last four are the test we would ask of any protocol emulator. The layout was done and we picked four
+that the design had not been made for. All of them run on the unchanged hardware. The I2C target needed a small trick:
+START is not a bit, so a second state machine watches for it and tells the first through an internal pin.
 
 ### What does not work
 
 - 10BASE-T is transmit only. A frame has to be loaded before it is sent, because the host port is
   slower than Ethernet, and longer ones than 948 bytes do not fit. The chip must run at 40 MHz for it.
 - Programs are not protected from stores by a program on the same memory.
+- The SPI target fetches its next answer when a byte ends, so the host restarts it between transfers.
+  The I2C target does not stretch the clock: it sends 0xFF when it has no answer.
+- PS/2 has no host-to-keyboard commands, and there is no program for SWD.
 - CAN: no extended frames, no error frames, and no re-alignment while sending. After losing
   arbitration the node does not receive the winner's frame.
 - USB: endpoint 0 only. The microcontroller handles descriptors, and a packet that the
