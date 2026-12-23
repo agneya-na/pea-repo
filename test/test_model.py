@@ -80,11 +80,11 @@ async def test_random_programs(dut):
     sram = [m.u_sram.i_SRAM_1P_behavioral_bm_bist.memory for m in (top.u_imem0, top.u_imem1)]
     executed = compared = stores = 0
     for rnd in range(ROUNDS):
+        await b.write(H.R_CTRL, [0])             # first of all: programs of the last round may still store
         data = [[random.getrandbits(32) for _ in range(256)] for _ in range(2)]
         for bank in range(2):                    # straight into the SRAM models: SPI would take 90 % of the run
             for addr, v in enumerate(data[bank]):
                 sram[bank][addr].value = v
-        await b.write(H.R_CTRL, [0])
         await b.write(H.R_IRQ, [0xFF])
         imems = [list(d) for d in data]
         code = set()
@@ -115,8 +115,10 @@ async def test_random_programs(dut):
             ref.sms[sm].tx += tx[sm]
         for t in range(CLOCKS):
             ui, uio = int(top.ui_s2.value), int(top.uio_s2.value)
+            n = len(ref.stores)
             want = ref.clock(ui, uio)
-            if ref.stores and ref.stores[-1] in code:
+            overwritten = any(s in code for s in ref.stores[n:])     # both pairs can store in one clock
+            if overwritten:
                 break                            # a program overwrote code: not comparable from here
             compared += 1
             await FallingEdge(dut.clk)
@@ -129,7 +131,7 @@ async def test_random_programs(dut):
                 b.tb_uio = random.getrandbits(8)
                 dut.tb_uio.value = b.tb_uio
         stores += len(ref.stores)
-        if ref.stores and ref.stores[-1] in code:
+        if overwritten:
             continue
         assert int(top.irq_q.value) == ref.irq, "IRQ flags"
         # now, not later: the programs go on storing until the host stops them
